@@ -4,18 +4,19 @@ import { useState } from "react";
 import { Download, Upload, XCircle, Loader2 } from "lucide-react";
 
 export default function App() {
-  const [file, setFile] = useState(null);
+  const [file, setFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
 
-  const handleFileChange = (e) => {
-    if (e.target.files) {
-      setFile(e.target.files[0]);
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const target = e.target as HTMLInputElement;
+    if (target.files) {
+      setFile(target.files[0]);
       setError("");
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -31,7 +32,7 @@ export default function App() {
       formData.append("file", file);
 
       // Make a POST request to the Rust backend
-      const response = await fetch("http://localhost:3001/upload", {
+      const response = await fetch("http://127.0.0.1:3001/upload", {
         method: "POST",
         body: formData,
       });
@@ -56,10 +57,12 @@ export default function App() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      console.error(err);
-      setError(
-        err.message || "An unexpected error occurred. Please try again."
-      );
+      if (err instanceof Error) {
+        console.error(err);
+        setError(
+          err.message || "An unexpected error occurred. Please try again."
+        );
+      }
     } finally {
       setIsProcessing(false);
       setFile(null);
